@@ -1,0 +1,150 @@
+@import '~@microsoft/sp-office-ui-fabric-core/dist/sass/SPFabricCore.scss';
+
+.viewer {
+  max-width: 800px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.errorState {
+  padding: 40px 20px;
+  text-align: center;
+  color: "[theme:errorText, default: #a4262c]";
+}
+
+// ── Rendered Markdown Content ────────────────────────────────────
+// Using :global because marked outputs raw HTML without CSS module class names
+
+.markdownContent {
+  line-height: 1.7;
+  color: "[theme:bodyText, default: #323130]";
+  font-size: 14px;
+
+  :global {
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.5em;
+      margin-bottom: 0.5em;
+      font-weight: 600;
+      line-height: 1.3;
+      color: "[theme:bodyText, default: #323130]";
+    }
+
+    h1 { font-size: 24px; }
+    h2 { font-size: 20px; border-bottom: 1px solid "[theme:neutralLight, default: #edebe9]"; padding-bottom: 6px; }
+    h3 { font-size: 17px; }
+    h4 { font-size: 15px; }
+
+    p {
+      margin: 0 0 1em;
+    }
+
+    a {
+      color: var(--easidoc-primary, #0078d4);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+        color: var(--easidoc-primary-dark, #5a7a84);
+      }
+    }
+
+    ul, ol {
+      padding-left: 24px;
+      margin: 0 0 1em;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    blockquote {
+      border-left: 4px solid var(--easidoc-primary, #0078d4);
+      margin: 0 0 1em;
+      padding: 8px 16px;
+      background: "[theme:neutralLighter, default: #f3f2f1]";
+      color: "[theme:bodySubtext, default: #605e5c]";
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    code {
+      background: "[theme:neutralLighter, default: #f3f2f1]";
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    pre {
+      background: #1e1e1e;
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 0 0 1em;
+
+      code {
+        background: transparent;
+        padding: 0;
+        color: #d4d4d4;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 0 0 1em;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid "[theme:neutralLight, default: #edebe9]";
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: "[theme:neutralLighter, default: #f3f2f1]";
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background: "[theme:neutralLighterAlt, default: #faf9f8]";
+    }
+
+    img {
+      max-width: 100%;
+      border-radius: 4px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid "[theme:neutralLight, default: #edebe9]";
+      margin: 2em 0;
+    }
+
+    // Heading anchor links
+    .heading-anchor {
+      opacity: 0;
+      margin-left: 6px;
+      color: "[theme:neutralSecondary, default: #605e5c]";
+      text-decoration: none;
+      font-size: 0.8em;
+      transition: opacity 0.12s;
+    }
+
+    h2:hover .heading-anchor,
+    h3:hover .heading-anchor,
+    h4:hover .heading-anchor {
+      opacity: 1;
+    }
+  }
+}

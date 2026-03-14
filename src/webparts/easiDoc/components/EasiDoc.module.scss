@@ -1,0 +1,34 @@
+@import '~@fluentui/react/dist/sass/References.scss';
+
+.easiDoc {
+  overflow: hidden;
+  padding: 0;
+  color: "[theme:bodyText, default: #323130]";
+  color: var(--bodyText);
+
+
+  &.teams {
+    font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+}
+
+.welcome {
+  text-align: center;
+}
+
+.welcomeImage {
+  width: 100%;
+  max-width: 420px;
+}
+
+.links {
+  a {
+    text-decoration: none;
+    color: var(--easidoc-primary, #0078d4);
+
+    &:hover {
+      text-decoration: underline;
+      color: var(--easidoc-primary-dark, #5a7a84);
+    }
+  }
+}

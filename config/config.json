@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "easi-doc-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/easiDoc/EasiDocWebPart.js",
+          "manifest": "./src/webparts/easiDoc/EasiDocWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "EasiDocWebPartStrings": "lib/webparts/easiDoc/loc/{locale}.js"
+  }
+}

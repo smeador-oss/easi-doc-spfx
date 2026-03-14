@@ -1,0 +1,86 @@
+@import '~@microsoft/sp-office-ui-fabric-core/dist/sass/SPFabricCore.scss';
+
+// Design tokens
+:root {
+  --easidoc-sidebar-width: 280px;
+  --easidoc-rail-width: 220px;
+  --easidoc-header-height: 52px;
+}
+
+.appContainer {
+  display: grid;
+  grid-template-columns: var(--easidoc-sidebar-width) 1fr var(--easidoc-rail-width);
+  grid-template-rows: var(--easidoc-header-height) 1fr;
+  grid-template-areas:
+    "header  header  header"
+    "sidebar main    rail";
+  height: calc(100vh - var(--easidoc-top-offset, 0px));
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: "[theme:bodyText, default: #323130]";
+  background-color: "[theme:bodyBackground, default: #f3f2f1]";
+
+  // Card-style frame
+  border: 2px solid var(--easidoc-primary, #0078d4);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.header {
+  grid-area: header;
+  z-index: 10;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-right: 1px solid "[theme:neutralLight, default: #edebe9]";
+  background-color: "[theme:bodyBackground, default: #ffffff]";
+}
+
+.main {
+  grid-area: main;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px 32px;
+}
+
+.rail {
+  grid-area: rail;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-left: 1px solid "[theme:neutralLight, default: #edebe9]";
+  padding: 16px;
+}
+
+// Dashboard mode: no sidebar or rail
+.dashboardMode {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "main";
+
+  .sidebar,
+  .rail {
+    display: none;
+  }
+}
+
+// Loading / error states
+.centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  padding: 40px;
+  text-align: center;
+}
+
+.errorMessage {
+  color: "[theme:errorText, default: #a4262c]";
+  max-width: 480px;
+}

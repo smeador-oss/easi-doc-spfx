@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "easi-doc-spfx-client-side-solution",
+    "id": "5207c7d5-80f7-42dd-b848-9e822686dca4",
+    "version": "1.4.0.12",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.22.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "easi-doc-spfx description"
+      },
+      "longDescription": {
+        "default": "easi-doc-spfx description"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "easi-doc-spfx Feature",
+        "description": "The feature that activates elements of the easi-doc-spfx solution.",
+        "id": "9b44e401-0b95-41fd-acc1-a3f128b23eed",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/easi-doc-spfx.sppkg"
+  }
+}

@@ -1,245 +1,168 @@
-# easi-doc
+# easi-doc for SharePoint (SPFx)
 
-easi-doc is for teams who need a shared documentation and data hub but don't have a developer to set one up. It runs as a standalone Windows app — no server, no cloud account, no IT ticket required. Just double-click and go.
+A documentation and data catalog portal that runs as a SharePoint Framework web part. Create, organize, and browse documentation portals — all stored natively in SharePoint document libraries and lists.
 
-![easi-doc running in browser](docs/screenshots/app-preview.png)
+## What It Does
 
-## Who is this for?
+- **Multiple portals** — Organize documentation into separate portals (e.g., "Engineering Docs", "Data Catalog", "IT Policies"), each with its own sections and pages
+- **Markdown pages** — Write and edit documentation in Markdown with syntax highlighting and a live table of contents. Supports `.txt` and `.md` files (`.txt` recommended for Copilot agent compatibility)
+- **JSON data catalogue** — Upload JSON files to create searchable, tabular data views
+- **Full-text search** — Powered by SharePoint's built-in Search API across all portal content
+- **Admin CRUD** — Site owners can create/edit/delete portals, sections, and pages directly from the UI
+- **Welcome page customization** — Upload hero banner images and configure quick-link cards for each portal's landing page
+- **Drag-and-drop upload** — Drop `.txt`, `.md`, or `.json` files onto the content area to upload them to a portal
+- **Branding** — Themed with corporate colors, logo, and fonts via web part property pane
+- **About panel** — Info icon in the header provides contextual help and app documentation
 
-easi-doc is built for analysts, operations teams, project managers, and data teams — people who need to organize and share documents or data schemas without relying on cloud tools or a development team. It handles two distinct use cases: building internal documentation portals (guides, SOPs, project notes, any markdown content) and hosting a data catalog where database schemas, table definitions, and column-level metadata can be browsed and searched by the whole team.
+## How It Works
 
-## Why easi-doc?
+### Architecture
 
-**vs. Notion or Confluence** — No subscription, no cloud account, and no data leaving your network. Everything runs locally and works offline.
-
-**vs. a shared drive** — A shared folder is a pile of files. easi-doc is searchable, structured, and browsable like a real documentation site, without anyone having to build one.
-
-**vs. self-hosted tools like Outline or Bookstack** — Those require Docker, a database, a server, and someone who knows how to run them. easi-doc is a single `.exe` file. No setup, no maintenance.
-
-## Is it safe to run?
-
-easi-doc runs a local web server only on `127.0.0.1` — your own machine. It makes no outbound connections, has no telemetry, and never sends your data anywhere. All your content stays as plain files in the folder where you put the exe. The source code is [open on GitHub](https://github.com/smeador-oss/easi-doc).
-
-## Features
-
-### For your whole team
-
-- **Documentation portals** — Content is organized into portals and sections, browsable in a sidebar with search and navigation
-- **Data catalog** — JSON files render as interactive, searchable schema tables with layer, table, and column drill-down
-- **Instant search** — Search across all content as you type, with keyboard navigation (Ctrl+K)
-- **Markdown rendering** — Pages support syntax highlighting, diagrams, auto-generated table of contents, and internal links between pages
-- **Dark/light theme** — Theme toggle with saved preference
-
-### For admins
-
-- **Full content management** — Create, edit, and delete portals, sections, and pages from the browser
-- **Split-pane editor** — Write markdown with a live preview alongside
-- **Drag-and-drop upload** — Drop Word documents, PDFs, plain text, or markdown files onto the page; they're converted and added automatically
-- **User management** — Add and remove admin accounts from the browser; new admins are prompted to set their own password on first login
-- **Secure login** — Passwords are stored as hashed values; accounts lock temporarily after repeated failed attempts
-
-## Quick Start
-
-No Node.js, no terminal, no install. Just download and run.
-
-1. Download **`easi-doc.exe`**
-2. Put it in a folder where you want to keep your content (e.g. `Documents\easi-doc\`)
-3. Double-click it — your browser opens automatically
-4. On first run, you'll be prompted to set up an admin account
-5. From there, create portals, add pages, upload documents, and invite other admins
-
-> **Tip:** To reopen the app after closing the browser tab, just double-click `easi-doc.exe` again. To stop it completely, use the power icon in the top-right corner of the app.
-
-## Authentication
-
-Controlled by `config.json` → `auth.mode`:
-
-| Mode | Description |
-|------|-------------|
-| `"none"` (default) | Open access. Anyone can view content. Admin features (creating portals, adding pages) are disabled. |
-| `"credentials"` | Username/password admin system. First visitor sets up an admin account. Admins can create portals, add content, and manage other admins from the browser. Accounts lock temporarily after 10 failed login attempts. |
-
-To enable admin features, set `"auth": { "mode": "credentials" }` in `config.json`.
-
-### Admin Management
-
-- First admin is created via the setup screen on first run
-- Existing admins can add new admins with temporary passwords
-- New admins are prompted to change their password on first login
-- Last admin cannot be deleted (safety check)
-
-## Rebranding
-
-To customize for your organization:
-
-| What | Where |
-|------|-------|
-| App name & subtitle | `config.json` → `name`, `subtitle` |
-| Logo | Replace `public/assets/images/easi-doc-logo.svg` |
-| Colors | `config.json` → `colors` |
-| Exe filename | `package.json` → `scripts.build` → change `easi-doc.exe` |
-| About page | `public/assets/content/about.md` |
-
-## Content Types
-
-| Extension | Renderer | Features |
-|-----------|----------|----------|
-| `.md` | Markdown viewer | Syntax highlighting, Mermaid diagrams, auto-generated TOC, internal links |
-| `.json` | Data catalog | Searchable schema tables with layer/table/column drill-down |
-
-### Drag-and-Drop Upload
-
-Admins can drag files directly onto the content area. Supported formats:
-
-| Extension | Conversion |
-|-----------|-----------|
-| `.md` | Direct upload |
-| `.txt` | Treated as markdown |
-| `.docx` | Converted to markdown automatically |
-| `.pdf` | Text extracted automatically |
-| `.json` | Parsed; catalog format auto-detected |
-
-## API Reference
-
-### Public Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/me` | GET | Current user identity, admin status, auth mode |
-| `/api/portals` | GET | List all discovered portals |
-| `/api/portals/:id/content-index` | GET | Navigation tree |
-| `/api/portals/:id/content/*` | GET | Serve content file (markdown or JSON) |
-| `/api/portals/:id/config` | GET | Merged portal + global config |
-| `/api/search?q=&portal=&limit=` | GET | Full-text search with snippets |
-
-### Auth Endpoints (credentials mode only)
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/setup` | POST | Create initial admin (first-run only) |
-| `/api/login` | POST | Sign in (returns session cookie) |
-| `/api/logout` | POST | Clear session |
-
-### Admin Endpoints (require admin session)
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/admins` | GET | List all admins |
-| `/api/admins` | POST | Add admin (temp password + forced change) |
-| `/api/admins/:username` | DELETE | Remove admin (blocks last admin) |
-| `/api/admins/:username/password` | POST | Change password |
-| `/api/quit` | POST | Stop the server cleanly |
-| `/api/portals` | POST | Create a new portal |
-| `/api/portals/:id` | PATCH | Update portal metadata |
-| `/api/portals/:id` | DELETE | Delete portal + all content |
-| `/api/portals/:id/sections/:path` | PATCH | Rename section |
-| `/api/portals/:id/sections/:path` | DELETE | Delete section + contents |
-| `/api/portals/:id/content/*` | POST | Create content file |
-| `/api/portals/:id/content/*` | PUT | Update content file |
-| `/api/portals/:id/content/*` | DELETE | Delete content file |
-| `/api/portals/:id/refresh` | POST | Clear server cache + rebuild index |
-
-## For Developers / Building
-
-You only need Node.js if you want to modify the source or build your own version of the exe.
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) 18+
-
-### Build the executable
-
-```
-npm install
-build.bat
-```
-
-This creates `dist/easi-doc.exe` — a single fully self-contained file. Copy it anywhere, double-click to run.
-
-### Run without building (dev mode)
-
-```
-npm install
-npm start
-```
-
-Then open `http://localhost:4242`.
-
-## Tech Stack
+The web part is a single-page app rendered inside a SharePoint full-page web part. It uses:
 
 | Layer | Technology |
 |-------|-----------|
-| Server | Node.js 18+, Express 4.x |
-| Frontend | Vanilla JS (ES modules), no framework |
-| Auth | bcryptjs (pure JS, pkg-safe) |
-| Markdown | marked.js (vendored) |
-| Syntax highlighting | highlight.js (vendored) |
-| Diagrams | Mermaid.js (vendored) |
-| Editor | CodeMirror 5 (vendored) |
-| Search | MiniSearch (pure JS, server-side) |
-| DOCX conversion | mammoth.js (vendored, lazy-loaded) |
-| PDF extraction | pdf.js (vendored, lazy-loaded) |
-| CSS | Custom design system (no framework) |
-| Packaging | @yao-pkg/pkg (Node.js → standalone exe) |
-| IDs | uuid v4 (content index + admin records) |
+| UI | React 17 + Fluent UI React 8 |
+| Storage | SharePoint document libraries + lists (via PnP JS) |
+| Auth | Azure AD (automatic via SharePoint context) |
+| Search | SharePoint Search REST API |
+| Build | SPFx 1.22.2 / Heft / Webpack 5 |
 
-## Folder Structure
+### SharePoint Data Model
+
+The web part auto-creates three items in Site Contents on first load:
+
+| Name | Type | Purpose |
+|------|------|---------|
+| **EasiDocContent** | Document Library | Stores all portal files in `{portalId}/{section}/{page.txt}` folder structure, plus hero images (`_hero.{ext}`) |
+| **EasiDocPortals** | Custom List | Portal metadata (title, subtitle, icon, display order, welcome config with hero image URL and cards) |
+| **EasiDocContentIndex** | Custom List | Section and page index (UUIDs, parent relationships, ordering, content type) |
+
+### Component Structure
 
 ```
-easi-doc/
-├── server/                         ← Express backend
-│   ├── index.js                    ← Entry point (pkg-aware path resolution)
-│   ├── routes/
-│   │   ├── api.js                  ← Route assembler (mounts all sub-routers)
-│   │   ├── auth.js                 ← Auth endpoints (setup, login, logout, admin CRUD)
-│   │   ├── portals.js              ← Portal CRUD + content index endpoints
-│   │   ├── content.js              ← Content serving + CRUD
-│   │   └── search.js               ← Full-text search endpoint
-│   ├── services/
-│   │   ├── admin-store.js          ← Admin user persistence (bcrypt, lockout)
-│   │   ├── content-index-store.js  ← Persisted content index with UUIDs
-│   │   ├── content-indexer.js      ← Filesystem content scanner (fallback)
-│   │   ├── portal-discovery.js     ← Portal auto-discovery
-│   │   └── search-store.js         ← Full-text search index
-│   └── utils/
-│       └── validation.js           ← Shared validators (portalId, contentPath)
-├── public/                         ← Frontend (vanilla JS, no framework)
-│   ├── index.html
-│   └── assets/
-│       ├── css/styles.css          ← Full design system (light/dark themes)
-│       ├── js/
-│       │   ├── app.js              ← Main orchestrator (routing, admin UI)
-│       │   ├── components/
-│       │   │   ├── nav-tree.js         ← Sidebar navigation tree
-│       │   │   ├── portal-switcher.js  ← Header portal tabs
-│       │   │   ├── markdown-viewer.js  ← Markdown renderer
-│       │   │   ├── json-catalogue.js   ← Data catalog table renderer
-│       │   │   ├── page-editor.js      ← Split-pane CodeMirror editor
-│       │   │   ├── search-bar.js       ← Search-as-you-type with dropdown
-│       │   │   ├── drop-zone.js        ← Drag-and-drop file handling
-│       │   │   ├── upload-dialog.js    ← Upload placement dialog
-│       │   │   ├── admin-modal.js      ← Admin panel overlay
-│       │   │   └── about-modal.js      ← About page overlay
-│       │   └── services/
-│       │       ├── content-loader.js   ← API client with caching
-│       │       ├── theme-manager.js    ← Dark/light theme toggle
-│       │       └── file-converter.js   ← Client-side file conversion
-│       ├── vendor/                     ← Vendored libraries (no CDN)
-│       └── images/
-├── portals/                        ← Content (one folder per portal)
-│   ├── _search-index.json          ← Persisted full-text search index
-│   └── <portal-name>/
-│       ├── portal.json             ← Portal manifest (title, icon, order)
-│       ├── content-index.json      ← Persisted content tree with UUIDs
-│       └── <section>/              ← Section folders with content files
-├── data/                           ← Created on first run
-│   └── admins.json                 ← Admin accounts (bcrypt hashed)
-├── assets/
-│   ├── icon.svg                    ← Source icon (edit this to change the exe icon)
-│   └── icon.ico                    ← Generated exe icon
-├── scripts/
-│   └── make-icon.js                ← Regenerate icon.ico from icon.svg
-├── config.json                     ← Global branding + auth config
-├── package.json
-└── build.bat                       ← Build script (creates dist/easi-doc.exe)
+EasiDocWebPart.ts          → SPFx entry point, initializes PnP JS
+└── EasiDoc.tsx             → Creates services, wraps app in context provider
+    └── AppProvider.tsx      → State management (portals, navigation, admin, theme)
+        └── AppShell.tsx     → CSS Grid layout + admin dialogs + drag-and-drop zone
+            ├── Header       → Logo, portal tabs, search bar (Ctrl+K), info/about panel
+            ├── NavTree      → Collapsible sidebar (portals → sections → pages) with admin kebab menus
+            ├── ContentArea  → View router
+            │   ├── Dashboard       → Portal cards overview + "Create Portal" card (admins)
+            │   ├── PortalWelcome   → Hero banner image + quick-link cards
+            │   ├── MarkdownViewer  → Rendered markdown + heading extraction
+            │   ├── JsonCatalogue   → Table cards with column grids
+            │   ├── SearchResults   → Full-page search results
+            │   └── DropZone        → Drag-and-drop file upload overlay (admins)
+            ├── TableOfContents     → Right rail, tracks scroll position
+            └── Admin dialogs
+                ├── PortalDialog    → Create/edit portal + hero image + cards editor
+                ├── SectionDialog   → Create/rename section
+                ├── PageEditor      → Create/edit page content
+                ├── UploadDialog    → Multi-file upload with section targeting
+                └── ConfirmDialog   → Delete confirmations
 ```
+
+### Permissions
+
+- **Site owners** → Full admin (create/edit/delete portals, sections, pages)
+- **Site members** → Read-only access to all portal content
+- No custom auth — permissions are inherited from SharePoint
+
+## Deployment
+
+### Prerequisites
+
+- SharePoint Online (Microsoft 365)
+- A **site-collection app catalog** on your target site (requires a SharePoint admin to run `Add-SPOSiteCollectionAppCatalog`)
+- **Site Owner** or **Site Collection Administrator** permissions to upload the app
+
+### Steps
+
+1. **Upload** `easi-doc-spfx.sppkg` to the site's App Catalog (Site Contents > Apps for SharePoint > Upload)
+2. **Deploy** when prompted ("Do you trust easi-doc-client-side-solution?")
+3. **Add the app to your site** — Site Contents > New > App > find "easi-doc-spfx-client-side-solution" > Add
+4. **Add the web part to a page** — Edit any site page > click **+** > search "EasiDoc" (listed under the Advanced category) > add it
+5. **Publish the page** — The web part auto-creates the document library and lists on first render
+
+### Updating
+
+To deploy a new version, upload the updated `.sppkg` to the App Catalog with "Add as a new version to existing files" checked. The web part updates automatically on all pages where it's used.
+
+## Development
+
+### Requirements
+
+- Node.js 22.x LTS
+- npm
+
+### Commands
+
+```bash
+# Install dependencies
+npm install
+
+# Start dev server (opens SharePoint workbench)
+npm run start
+
+# Production build
+npm run build
+
+# Quick build only (no packaging)
+npx heft build --clean
+
+# Clean
+npm run clean
+```
+
+### File Types
+
+| Extension | Content Type | Notes |
+|-----------|-------------|-------|
+| `.txt` | Markdown | **Default for new pages.** Recommended because M365 Copilot agents can read `.txt` files from SharePoint but cannot read `.md` files. |
+| `.md` | Markdown | Also supported for legacy content. Rendered identically to `.txt`. |
+| `.json` | JSON Data | Rendered as searchable, sortable data catalogue tables. |
+| `_hero.*` | Image | Hero banner image for a portal's welcome page (stored in the portal's root folder). |
+
+### Web Part Properties
+
+Configurable via the SharePoint web part property pane (edit page > select web part > property pane):
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| Application Name | `easi-doc` | Displayed in the dashboard header |
+| Subtitle | `Documentation Portal` | Shown below the app name on the dashboard |
+| Document Library Name | `EasiDocContent` | Name of the document library for content storage |
+| Primary Color | `#0078d4` | Brand primary color (hex) |
+| Accent Color | `#d83b01` | Brand accent color (hex) |
+
+### Project Structure
+
+```
+easi-doc-spfx/
+├── src/webparts/easiDoc/
+│   ├── EasiDocWebPart.ts              — SPFx entry point
+│   ├── components/
+│   │   ├── Admin/                     — CRUD dialogs (PortalDialog, SectionDialog, PageEditor, UploadDialog, ConfirmDialog)
+│   │   ├── ContentArea/               — Page renderers + DropZone
+│   │   ├── Header/                    — Header + SearchBar + About panel
+│   │   ├── RightRail/                 — Table of contents
+│   │   └── Sidebar/                   — Navigation tree
+│   ├── context/                       — React context + state (AppContext, AppProvider)
+│   ├── services/                      — SharePoint API services (SharePointService, PortalService, ContentService, SearchService)
+│   ├── models/                        — TypeScript interfaces (IPortal, ISection, IPage, IWelcomeConfig, etc.)
+│   ├── utils/                         — Markdown utilities
+│   └── assets/                        — Logo and static images
+├── config/                            — SPFx build configuration
+└── teams/                             — Teams app icons
+```
+
+## Solution
+
+| Solution | Author |
+|----------|--------|
+| easi-doc-spfx | Steven Meador (smeador@protonmail.com) |
+
+## License
+
+MIT

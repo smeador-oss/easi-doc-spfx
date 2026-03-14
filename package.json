@@ -1,44 +1,57 @@
 {
-  "name": "easi-doc",
-  "version": "1.2.2",
-  "description": "Simple, portable documentation and data catalog portal — auto-discovering, multi-portal, standalone executable",
-  "author": "Steven Meador <smeador@protonmail.com>",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/smeador-oss/easi-doc.git"
-  },
-  "main": "server/index.js",
-  "bin": "server/index.js",
-  "pkg": {
-    "targets": [
-      "node18-win-x64"
-    ],
-    "outputPath": "dist",
-    "icon": "assets/icon.ico",
-    "assets": [
-      "public/**/*",
-      "portals/**/*",
-      "config.json"
-    ]
+  "name": "easi-doc-spfx",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22.14.0 < 23.0.0"
   },
   "scripts": {
-    "start": "node server/index.js",
-    "dev": "node server/index.js",
-    "build": "pkg . --output dist/easi-doc.exe"
+    "build": "heft test --clean --production && heft package-solution --production",
+    "start": "heft start --clean",
+    "clean": "heft clean",
+    "eject-webpack": "heft eject-webpack"
   },
   "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "codemirror": "^5.65.21",
-    "dotenv": "^17.2.4",
-    "express": "^4.21.0",
-    "mammoth": "^1.11.0",
-    "minisearch": "^7.2.0",
-    "pdfjs-dist": "^5.4.624",
-    "uuid": "^13.0.0"
+    "@fluentui/react": "^8.106.4",
+    "@microsoft/sp-component-base": "1.22.2",
+    "@microsoft/sp-core-library": "1.22.2",
+    "@microsoft/sp-lodash-subset": "1.22.2",
+    "@microsoft/sp-office-ui-fabric-core": "1.22.2",
+    "@microsoft/sp-property-pane": "1.22.2",
+    "@microsoft/sp-webpart-base": "1.22.2",
+    "@pnp/logging": "^4.18.0",
+    "@pnp/queryable": "^4.18.0",
+    "@pnp/sp": "^4.18.0",
+    "highlight.js": "^11.11.1",
+    "marked": "^15.0.12",
+    "mermaid": "^11.13.0",
+    "react": "17.0.1",
+    "react-dom": "17.0.1",
+    "tslib": "2.3.1"
   },
   "devDependencies": {
-    "@yao-pkg/pkg": "^6.3.0",
-    "rcedit": "^5.0.2"
+    "@microsoft/eslint-config-spfx": "1.22.2",
+    "@microsoft/eslint-plugin-spfx": "1.22.2",
+    "@microsoft/sp-module-interfaces": "1.22.2",
+    "@microsoft/spfx-heft-plugins": "1.22.2",
+    "@microsoft/spfx-web-build-rig": "1.22.2",
+    "@rushstack/eslint-config": "4.5.2",
+    "@rushstack/heft": "1.1.2",
+    "@types/heft-jest": "1.0.2",
+    "@types/marked": "^5.0.2",
+    "@types/react": "17.0.45",
+    "@types/react-dom": "17.0.17",
+    "@types/webpack-env": "~1.15.2",
+    "@typescript-eslint/parser": "8.46.2",
+    "css-loader": "~7.1.2",
+    "eslint": "8.57.1",
+    "eslint-plugin-react-hooks": "4.3.0",
+    "typescript": "~5.8.0"
+  },
+  "overrides": {
+    "@rushstack/heft": "1.1.2"
+  },
+  "resolutions": {
+    "@types/react": "17.0.45"
   }
 }

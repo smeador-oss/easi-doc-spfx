@@ -1,0 +1,228 @@
+@import '~@microsoft/sp-office-ui-fabric-core/dist/sass/SPFabricCore.scss';
+
+.navTree {
+  padding: 8px 0;
+}
+
+// ── Portal Group ─────────────────────────────────────────────────
+
+.portalGroup {
+  margin-bottom: 4px;
+}
+
+.portalHeader {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  color: "[theme:bodyText, default: #323130]";
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 0;
+  transition: background-color 0.12s;
+
+  &:hover {
+    background-color: "[theme:neutralLighter, default: #f3f2f1]";
+  }
+}
+
+.portalIcon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+  color: var(--easidoc-primary, #0078d4);
+}
+
+.portalTitle {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  font-size: 10px;
+  transition: transform 0.15s ease;
+  color: "[theme:neutralSecondary, default: #605e5c]";
+  flex-shrink: 0;
+}
+
+.chevronExpanded {
+  transform: rotate(90deg);
+}
+
+// ── Section Group ────────────────────────────────────────────────
+
+.sectionList {
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sectionGroup {
+  margin-bottom: 2px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px 6px 28px;
+  cursor: pointer;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  color: "[theme:bodyText, default: #323130]";
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.12s;
+
+  &:hover {
+    background-color: "[theme:neutralLighter, default: #f3f2f1]";
+  }
+}
+
+.sectionIcon {
+  font-size: 14px;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  color: "[theme:neutralSecondary, default: #605e5c]";
+}
+
+.sectionTitle {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ── Page Links ───────────────────────────────────────────────────
+
+.pageList {
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pageLink {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px 5px 46px;
+  cursor: pointer;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  color: "[theme:bodySubtext, default: #605e5c]";
+  font-size: 12px;
+  text-decoration: none;
+  transition: background-color 0.12s, color 0.12s;
+
+  &:hover {
+    background-color: "[theme:neutralLighter, default: #f3f2f1]";
+    color: "[theme:bodyText, default: #323130]";
+  }
+}
+
+.pageLinkActive {
+  background-color: var(--easidoc-primary-light, #d9e4e8);
+  color: var(--easidoc-primary, #0078d4);
+  font-weight: 600;
+
+  &:hover {
+    background-color: var(--easidoc-primary-light, #d9e4e8);
+  }
+}
+
+.pageIcon {
+  font-size: 12px;
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.pageTitle {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ── Home link (portal welcome) ───────────────────────────────────
+
+.homeLink {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px 5px 28px;
+  cursor: pointer;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  color: "[theme:bodySubtext, default: #605e5c]";
+  font-size: 12px;
+  transition: background-color 0.12s;
+
+  &:hover {
+    background-color: "[theme:neutralLighter, default: #f3f2f1]";
+    color: "[theme:bodyText, default: #323130]";
+  }
+}
+
+.homeLinkActive {
+  background-color: var(--easidoc-primary-light, #d9e4e8);
+  color: var(--easidoc-primary, #0078d4);
+  font-weight: 600;
+}
+
+// ── Admin action rows ────────────────────────────────────────────
+
+.portalHeaderRow,
+.sectionHeaderRow,
+.pageLinkRow {
+  display: flex;
+  align-items: center;
+
+  > button:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.kebabButton {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  transition: opacity 0.12s;
+
+  .portalHeaderRow:hover &,
+  .sectionHeaderRow:hover &,
+  .pageLinkRow:hover & {
+    opacity: 1;
+  }
+
+  // Always show when menu is open
+  &[aria-expanded="true"] {
+    opacity: 1;
+  }
+}
+
+// ── Empty state ──────────────────────────────────────────────────
+
+.emptyState {
+  padding: 24px 16px;
+  text-align: center;
+  color: "[theme:neutralSecondary, default: #605e5c]";
+  font-size: 12px;
+}

@@ -1,0 +1,86 @@
+@import '~@microsoft/sp-office-ui-fabric-core/dist/sass/SPFabricCore.scss';
+
+.dashboard {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 0;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.heroTitle {
+  font-size: 28px;
+  font-weight: 700;
+  color: "[theme:bodyText, default: #323130]";
+  margin: 0 0 8px;
+}
+
+.heroSubtitle {
+  font-size: 15px;
+  color: "[theme:bodySubtext, default: #605e5c]";
+  margin: 0;
+}
+
+.portalGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.portalCard {
+  background: "[theme:bodyBackground, default: #ffffff]";
+  border: 1px solid "[theme:neutralLight, default: #edebe9]";
+  border-radius: 8px;
+  padding: 24px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-color: var(--easidoc-primary, #0078d4);
+  }
+}
+
+.cardIcon {
+  font-size: 28px;
+  color: var(--easidoc-primary, #0078d4);
+  margin-bottom: 12px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: "[theme:bodyText, default: #323130]";
+  margin: 0 0 4px;
+}
+
+.cardSubtitle {
+  font-size: 13px;
+  color: "[theme:bodySubtext, default: #605e5c]";
+  margin: 0;
+}
+
+.createCard {
+  border-style: dashed;
+  border-color: "[theme:neutralTertiary, default: #a19f9d]";
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0.7;
+
+  &:hover {
+    opacity: 1;
+    border-color: var(--easidoc-primary, #0078d4);
+  }
+}
+
+.emptyState {
+  text-align: center;
+  padding: 60px 20px;
+  color: "[theme:bodySubtext, default: #605e5c]";
+}

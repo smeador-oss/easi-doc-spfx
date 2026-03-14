@@ -1,0 +1,23 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "easi-doc-spfx",
+    "useGulp": false,
+    "componentType": "webpart",
+    "template": "react",
+    "componentName": "EasiDoc",
+    "componentDescription": "Documentation and data catalog portal for SharePoint",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "22.14.0",
+    "sdksVersions": {},
+    "version": "1.22.2",
+    "libraryName": "easi-doc-spfx",
+    "libraryId": "5207c7d5-80f7-42dd-b848-9e822686dca4",
+    "environment": "spo",
+    "packageManager": "npm",
+    "solutionShortDescription": "easi-doc-spfx description",
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false
+  }
+}
