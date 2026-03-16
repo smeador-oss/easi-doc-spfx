@@ -39,13 +39,14 @@ export const PortalWelcome: React.FunctionComponent = () => {
   const hasCards = welcome?.cards && welcome.cards.length > 0;
 
   return (
-    <div className={styles.welcome}>
+    <div className={styles.welcomeRoot}>
       {welcome?.heroImage && (
         <div className={styles.heroBanner}>
           <img src={welcome.heroImage} alt={`${portal.title} banner`} className={styles.heroBannerImage} />
         </div>
       )}
 
+      <div className={styles.welcome}>
       <div className={styles.welcomeHero}>
         <h1 className={styles.welcomeTitle}>
           {welcome?.title || portal.title}
@@ -82,6 +83,7 @@ export const PortalWelcome: React.FunctionComponent = () => {
           <p>Welcome to {portal.title}. Browse sections in the sidebar to get started.</p>
         </div>
       )}
+      </div>
     </div>
   );
 };

@@ -44,6 +44,7 @@ export class SharePointService {
     await this._ensureDocumentLibrary(libraryName);
     await this._ensurePortalsList();
     await this._ensureContentIndexList();
+    await this._ensureAppConfigList();
   }
 
   private async _ensureDocumentLibrary(name: string): Promise<void> {
@@ -88,6 +89,53 @@ export class SharePointService {
       await list.fields.addText("Path", { MaxLength: 255 });
       await list.fields.addChoice("ContentType_", { Choices: ["md", "json"] });
       await list.fields.addNumber("Order", { MinimumValue: 0 });
+    }
+  }
+
+  private async _ensureAppConfigList(): Promise<void> {
+    await this._sp.web.lists.ensure(
+      "EasiDocAppConfig",
+      "Application settings for easi-doc",
+      100 // Custom List
+    );
+
+    // Always try to add fields — no-op if they already exist
+    const list = this._sp.web.lists.getByTitle("EasiDocAppConfig");
+    try {
+      await list.fields.addMultilineText("CopilotAgentUrl", {
+        NumberOfLines: 2,
+        RichText: false,
+      });
+    } catch {
+      // Field already exists
+    }
+  }
+
+  // ── App Config ──────────────────────────────────────────────────
+
+  /**
+   * Read app config from the EasiDocAppConfig list (single-item list).
+   * Returns undefined if no config row exists yet.
+   */
+  public async getAppConfig(): Promise<Record<string, unknown> | undefined> {
+    const items = await this._sp.web.lists.getByTitle("EasiDocAppConfig")
+      .items
+      .select("Id", "CopilotAgentUrl")
+      .top(1)();
+    return items.length > 0 ? items[0] : undefined;
+  }
+
+  /**
+   * Save app config. Creates or updates the single config row.
+   */
+  public async saveAppConfig(properties: Record<string, unknown>): Promise<void> {
+    const existing = await this.getAppConfig();
+    if (existing) {
+      await this._sp.web.lists.getByTitle("EasiDocAppConfig")
+        .items.getById(existing.Id as number).update(properties);
+    } else {
+      await this._sp.web.lists.getByTitle("EasiDocAppConfig")
+        .items.add({ Title: 'AppConfig', ...properties });
     }
   }
 

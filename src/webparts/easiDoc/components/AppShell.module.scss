@@ -48,12 +48,31 @@
   padding: 24px 32px;
 }
 
+.mainNoPad {
+  grid-area: main;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+}
+
 .rail {
   grid-area: rail;
   overflow-y: auto;
   overflow-x: hidden;
   border-left: 1px solid "[theme:neutralLight, default: #edebe9]";
   padding: 16px;
+}
+
+// Welcome mode: sidebar visible, rail collapsed so hero banner fills remaining width
+.welcomeMode {
+  grid-template-columns: var(--easidoc-sidebar-width) 1fr;
+  grid-template-areas:
+    "header  header"
+    "sidebar main";
+
+  .rail {
+    display: none;
+  }
 }
 
 // Dashboard mode: no sidebar or rail

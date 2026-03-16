@@ -29,6 +29,8 @@ If you have **Site Owner** permissions, you can:
 - **Manage sections** — Use the **\u22EE** menu next to any portal or section in the sidebar
 - **Create & edit pages** — Add new Markdown or JSON pages and edit them in-place
 - **Upload files** — Drag and drop files onto a portal to upload them
+- **Hero banners** — Edit a portal and upload a hero banner image to display on its welcome page. For best results, use a **1600 x 400** image (4:1 ratio). Taller images will be cropped from the top
+- **Settings** — Click the **gear icon** in the header to configure the AI Agent URL and other app settings
 
 ## Where Is Everything Stored?
 
@@ -39,6 +41,7 @@ All content lives in standard SharePoint infrastructure on this site:
 | **EasiDocContent** | Document Library | All portal files (Markdown, JSON) |
 | **EasiDocPortals** | List | Portal metadata (titles, icons, order) |
 | **EasiDocContentIndex** | List | Section and page index |
+| **EasiDocAppConfig** | List | Application settings (AI Agent URL, etc.) |
 
 You can view these directly in **Site Contents** if needed.
 
@@ -54,6 +57,8 @@ export const Header: React.FunctionComponent = () => {
     portals,
     navigation,
     navigateTo,
+    isAdmin,
+    adminActions,
   } = useAppContext();
 
   const [isAboutOpen, setIsAboutOpen] = React.useState<boolean>(false);
@@ -108,6 +113,15 @@ export const Header: React.FunctionComponent = () => {
             title="Ask the AI Agent"
           >
             <Icon iconName="ChatBot" />
+          </button>
+        )}
+        {isAdmin && (
+          <button
+            className={styles.headerButton}
+            onClick={adminActions.openSettings}
+            title="Settings"
+          >
+            <Icon iconName="Settings" />
           </button>
         )}
         <button

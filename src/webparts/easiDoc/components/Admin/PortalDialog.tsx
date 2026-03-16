@@ -149,6 +149,8 @@ export const PortalDialog: React.FunctionComponent<IPortalDialogProps> = (props)
     // Create a local preview URL
     const url = URL.createObjectURL(file);
     setHeroImagePreview(url);
+    // Reset input so re-selecting the same file still fires onChange
+    e.target.value = '';
   }, []);
 
   const handleRemoveHero = React.useCallback((): void => {

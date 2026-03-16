@@ -6,7 +6,7 @@ import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { ContentArea } from './ContentArea';
 import { RightRail } from './RightRail';
-import { PortalDialog, SectionDialog, PageEditor, ConfirmDialog, UploadDialog } from './Admin';
+import { PortalDialog, SectionDialog, PageEditor, ConfirmDialog, UploadDialog, SettingsDialog } from './Admin';
 import { DropZone } from './ContentArea/DropZone';
 import { IConvertedFile } from './Admin/UploadDialog';
 import { IHeading } from '../utils/markdownUtils';
@@ -14,7 +14,7 @@ import { IHeading } from '../utils/markdownUtils';
 // ── Admin Dialogs (defined before AppShell for no-use-before-define) ──
 
 const AdminDialogs: React.FunctionComponent = () => {
-  const { adminDialogState, adminActions, isAdmin, portals, contentIndices } = useAppContext();
+  const { adminDialogState, adminActions, isAdmin, portals, contentIndices, config } = useAppContext();
 
   if (!isAdmin || adminDialogState.type === 'none') {
     return React.createElement(React.Fragment);
@@ -140,6 +140,16 @@ const AdminDialogs: React.FunctionComponent = () => {
         />
       );
 
+    case 'settings':
+      return (
+        <SettingsDialog
+          isOpen={true}
+          copilotAgentUrl={config.copilotAgentUrl || ''}
+          onSave={adminActions.saveSettings}
+          onDismiss={adminActions.closeDialog}
+        />
+      );
+
     default:
       return React.createElement(React.Fragment);
   }
@@ -156,6 +166,7 @@ export const AppShell: React.FunctionComponent = () => {
   }, [adminActions, navigation.currentPortalId]);
 
   const isDashboard = navigation.currentView === 'dashboard';
+  const isWelcome = navigation.currentView === 'welcome';
   const showRail = navigation.currentView === 'markdown';
 
   // Clear headings when navigating away from markdown
@@ -186,7 +197,7 @@ export const AppShell: React.FunctionComponent = () => {
   }
 
   return (
-    <div className={`${styles.appContainer} ${isDashboard ? styles.dashboardMode : ''}`}>
+    <div className={`${styles.appContainer} ${isDashboard ? styles.dashboardMode : ''} ${isWelcome ? styles.welcomeMode : ''}`}>
       <div className={styles.header}>
         <Header />
       </div>
@@ -197,7 +208,7 @@ export const AppShell: React.FunctionComponent = () => {
         </div>
       )}
 
-      <div className={styles.main}>
+      <div className={isWelcome ? styles.mainNoPad : styles.main}>
         {isAdmin ? (
           <DropZone onFilesDropped={handleFilesDropped}>
             <ContentArea onHeadingsChange={setHeadings} />

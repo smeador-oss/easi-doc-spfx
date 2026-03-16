@@ -134,12 +134,12 @@
 }
 
 .pageLinkActive {
-  background-color: var(--easidoc-primary-light, #d9e4e8);
+  background-color: var(--easidoc-primary-light, #b3d7f2);
   color: var(--easidoc-primary, #0078d4);
   font-weight: 600;
 
   &:hover {
-    background-color: var(--easidoc-primary-light, #d9e4e8);
+    background-color: var(--easidoc-primary-light, #b3d7f2);
   }
 }
 
@@ -180,7 +180,7 @@
 }
 
 .homeLinkActive {
-  background-color: var(--easidoc-primary-light, #d9e4e8);
+  background-color: var(--easidoc-primary-light, #b3d7f2);
   color: var(--easidoc-primary, #0078d4);
   font-weight: 600;
 }

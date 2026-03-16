@@ -6,11 +6,10 @@ easi-doc-spfx is a **SharePoint Framework (SPFx) version** of easi-doc — a doc
 
 The original easi-doc is a standalone Windows app (Node.js/Express + vanilla JS). This SPFx version targets organizations already using Microsoft 365/SharePoint Online.
 
-- **Version**: 0.0.1
-- **Author**: Steven Meador <smeador@protonmail.com>
+- **Version**: 1.0.0
 - **License**: MIT
 - **SPFx Version**: 1.22.2
-- **Related project**: [easi-doc](../easi-doc/) (standalone portable version)
+- **Related project**: easi-doc (standalone portable version)
 
 ## Tech Stack
 
@@ -36,19 +35,11 @@ The original easi-doc is a standalone Windows app (Node.js/Express + vanilla JS)
 
 ## Node.js Version Management
 
-This project requires Node.js 22.x LTS. The standalone easi-doc project uses Node 24.x.
+This project requires Node.js 22.x LTS.
 
 ```
-# Switch to Node 22 for SPFx work:
-nvm use 22.14.0
-
-# Switch back for easi-doc work:
-nvm use 24.11.1
+nvm use 22
 ```
-
-**nvm-windows** is installed at `C:\Users\steve\AppData\Local\nvm\`.
-When running nvm from bash, set the env var: `NVM_HOME="C:\\Users\\steve\\AppData\\Local\\nvm"`
-The PATH must include `/c/nvm4w/nodejs` for the active Node version.
 
 ## Directory Structure
 
@@ -125,7 +116,7 @@ SharePoint automatically indexes content in document libraries. Use the built-in
 
 ### LLM / Ask My Docs: Phase 2
 
-Deferred — requires Azure Functions for secure API key handling. The user currently has M365 only (no Azure subscription).
+Deferred — requires Azure Functions for secure API key handling.
 
 ## Data Model (from easi-doc)
 

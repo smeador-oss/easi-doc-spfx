@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { AppContext, IAppContext, AdminDialogState, IAdminActions } from './AppContext';
-import { PortalService, ContentService, SearchService } from '../services';
+import { SharePointService, PortalService, ContentService, SearchService } from '../services';
 import { IPortal, ISection, IPage, IAppConfig, INavigationState, IWelcomeConfig, ViewType } from '../models';
 import { IConvertedFile } from '../components/Admin/UploadDialog';
 
 export interface IAppProviderProps {
+  spService: SharePointService;
   portalService: PortalService;
   contentService: ContentService;
   searchService: SearchService;
@@ -16,10 +17,11 @@ export interface IAppProviderProps {
 
 export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) => {
   const {
+    spService,
     portalService,
     contentService,
     searchService,
-    config,
+    config: propConfig,
     isAdmin,
     userDisplayName,
     children,
@@ -36,6 +38,12 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | undefined>(undefined);
   const [adminDialogState, setAdminDialogState] = React.useState<AdminDialogState>({ type: 'none' });
+
+  // Stateful config: starts from web part properties, merged with list-based overrides
+  const [config, setConfig] = React.useState<IAppConfig>(propConfig);
+
+  // Track which portals have been synced (library scan) so we only sync once per session
+  const syncedPortalsRef = React.useRef<Set<string>>(new Set());
 
   // ── Actions ─────────────────────────────────────────────────────
 
@@ -66,10 +74,12 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
     }
   }, [portalService]);
 
+  /**
+   * Fast refresh: re-read the content index list only (no library scan).
+   * Used after admin CRUD where we know the index is already up-to-date.
+   */
   const refreshContentIndex = React.useCallback(async (portalId: string): Promise<void> => {
     try {
-      // Sync library contents with the index before reading
-      await contentService.syncContentIndex(portalId);
       const sections = await contentService.getContentIndex(portalId);
       setContentIndices(prev => {
         const next = new Map(prev);
@@ -80,6 +90,36 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
       console.error(`Failed to load content index for ${portalId}:`, err);
     }
   }, [contentService]);
+
+  /**
+   * Full sync: scan the document library, reconcile with the index list, then re-read.
+   * Used on first navigation to a portal (once per session).
+   */
+  const syncAndRefreshContentIndex = React.useCallback(async (portalId: string): Promise<void> => {
+    try {
+      await contentService.syncContentIndex(portalId);
+      const sections = await contentService.getContentIndex(portalId);
+      setContentIndices(prev => {
+        const next = new Map(prev);
+        next.set(portalId, sections);
+        return next;
+      });
+      syncedPortalsRef.current.add(portalId);
+    } catch (err) {
+      console.error(`Failed to sync content index for ${portalId}:`, err);
+    }
+  }, [contentService]);
+
+  // ── Lazy-Load: sync portal content on first navigation ────────
+
+  React.useEffect(() => {
+    const portalId = navigation.currentPortalId;
+    if (!portalId) return;
+    if (syncedPortalsRef.current.has(portalId)) return;
+
+    // First visit to this portal — sync in background
+    syncAndRefreshContentIndex(portalId).catch(console.error);
+  }, [navigation.currentPortalId, syncAndRefreshContentIndex]);
 
   // ── Admin Actions ───────────────────────────────────────────────
 
@@ -102,7 +142,7 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
     if (data.heroImageFile) {
       const buffer = await data.heroImageFile.arrayBuffer();
       const heroUrl = await portalService.uploadHeroImage(data.id, data.heroImageFile.name, buffer);
-      welcomeConfig = { ...(welcomeConfig || { title: '', subtitle: '', cards: [] }), heroImage: heroUrl };
+      welcomeConfig = { ...(welcomeConfig || { title: '', subtitle: '', cards: [] }), heroImage: `${heroUrl}?v=${Date.now()}` };
     }
 
     if (adminDialogState.type === 'editPortal') {
@@ -120,7 +160,7 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
   const handleDeletePortal = React.useCallback(async (portalId: string): Promise<void> => {
     await portalService.deletePortal(portalId);
     await refreshPortals();
-    // Navigate away if viewing the deleted portal
+    syncedPortalsRef.current.delete(portalId);
     setNavigation(prev => {
       if (prev.currentPortalId === portalId) {
         return { currentView: 'dashboard', currentPortalId: undefined, currentContentPath: undefined, searchQuery: undefined };
@@ -144,7 +184,6 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
   const handleDeleteSection = React.useCallback(async (portalId: string, sectionId: string, folderName: string): Promise<void> => {
     await contentService.deleteSection(portalId, sectionId, folderName);
     await refreshContentIndex(portalId);
-    // Navigate away if viewing a page in the deleted section
     const sections = contentIndices.get(portalId) || [];
     const deletedSection = sections.find(s => s.id === sectionId);
     if (deletedSection) {
@@ -169,7 +208,6 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
   const handleDeletePage = React.useCallback(async (portalId: string, contentPath: string): Promise<void> => {
     await contentService.deletePage(portalId, contentPath);
     await refreshContentIndex(portalId);
-    // Navigate away if viewing the deleted page
     setNavigation(prev => {
       if (prev.currentPortalId === portalId && prev.currentContentPath === contentPath) {
         return { currentView: 'welcome', currentPortalId: portalId, currentContentPath: undefined, searchQuery: undefined };
@@ -178,6 +216,18 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
     });
     closeDialog();
   }, [contentService, refreshContentIndex, closeDialog]);
+
+  const handleSaveSettings = React.useCallback(async (settings: { copilotAgentUrl?: string }): Promise<void> => {
+    // Let errors propagate to the dialog so it can show an error message
+    await spService.saveAppConfig({
+      CopilotAgentUrl: settings.copilotAgentUrl || '',
+    });
+    setConfig(prev => ({
+      ...prev,
+      copilotAgentUrl: settings.copilotAgentUrl || '',
+    }));
+    closeDialog();
+  }, [spService, closeDialog]);
 
   const adminActions: IAdminActions = React.useMemo(() => ({
     openCreatePortal: () => setAdminDialogState({ type: 'createPortal' }),
@@ -191,6 +241,7 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
     openDeletePage: (portalId: string, page: IPage) => setAdminDialogState({ type: 'deletePage', portalId, page }),
     openUploadFiles: (files: IConvertedFile[], uploadPortalId?: string, uploadSectionId?: string) =>
       setAdminDialogState({ type: 'uploadFiles', files, portalId: uploadPortalId, sectionId: uploadSectionId }),
+    openSettings: () => setAdminDialogState({ type: 'settings' }),
     closeDialog,
     savePortal: handleSavePortal,
     saveSection: handleSaveSection,
@@ -199,7 +250,8 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
     deletePortal: handleDeletePortal,
     deleteSection: handleDeleteSection,
     deletePage: handleDeletePage,
-  }), [openEditPage, closeDialog, handleSavePortal, handleSaveSection, handleRenameSection, handleSavePage, handleDeletePortal, handleDeleteSection, handleDeletePage]);
+    saveSettings: handleSaveSettings,
+  }), [openEditPage, closeDialog, handleSavePortal, handleSaveSection, handleRenameSection, handleSavePage, handleDeletePortal, handleDeleteSection, handleDeletePage, handleSaveSettings]);
 
   // ── Initial Load ────────────────────────────────────────────────
 
@@ -211,21 +263,20 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
         // Ensure SharePoint lists/library exist before first load
         await portalService.ensureInfrastructure();
 
+        // Load portals (fast — single list query)
         const loaded = await portalService.getPortals();
         setPortals(loaded);
 
-        // Sync library contents with index, then load content indices
-        const indices = new Map<string, ISection[]>();
-        for (const portal of loaded) {
-          try {
-            await contentService.syncContentIndex(portal.id);
-            const sections = await contentService.getContentIndex(portal.id);
-            indices.set(portal.id, sections);
-          } catch (err) {
-            console.error(`Failed to load content index for ${portal.id}:`, err);
-          }
+        // Load app config overrides from list
+        const listConfig = await spService.getAppConfig();
+        if (listConfig) {
+          setConfig(prev => ({
+            ...prev,
+            copilotAgentUrl: (listConfig.CopilotAgentUrl as string) || prev.copilotAgentUrl,
+          }));
         }
-        setContentIndices(indices);
+
+        // Content indices are NOT loaded here — they lazy-load on first portal navigation
       } catch (err) {
         console.error('Failed to initialize:', err);
         setError('Failed to connect to SharePoint. The required lists may not exist yet.');
@@ -235,7 +286,7 @@ export const AppProvider: React.FunctionComponent<IAppProviderProps> = (props) =
     };
 
     loadData().catch(console.error);
-  }, [portalService, contentService]);
+  }, [portalService, spService]);
 
   // ── Context Value ───────────────────────────────────────────────
 

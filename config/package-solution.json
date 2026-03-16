@@ -3,7 +3,7 @@
   "solution": {
     "name": "easi-doc-spfx-client-side-solution",
     "id": "5207c7d5-80f7-42dd-b848-9e822686dca4",
-    "version": "1.4.0.12",
+    "version": "1.0.0.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,

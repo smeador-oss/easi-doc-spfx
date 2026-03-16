@@ -13,6 +13,7 @@ const EasiDoc: React.FunctionComponent<IEasiDocProps> = (props) => {
     const siteUrl = spContext.pageContext.web.serverRelativeUrl;
     const spService = new SharePointService(sp, siteUrl);
     return {
+      spService,
       portalService: new PortalService(spService, config.documentLibraryName),
       contentService: new ContentService(spService, config.documentLibraryName),
       searchService: new SearchService(spService, config.documentLibraryName),
@@ -22,6 +23,7 @@ const EasiDoc: React.FunctionComponent<IEasiDocProps> = (props) => {
   return (
     <div className={`${styles.easiDoc} ${hasTeamsContext ? styles.teams : ''}`}>
       <AppProvider
+        spService={services.spService}
         portalService={services.portalService}
         contentService={services.contentService}
         searchService={services.searchService}

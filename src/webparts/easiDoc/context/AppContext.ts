@@ -16,7 +16,8 @@ export type AdminDialogState =
   | { type: 'createPage'; portalId: string; section: ISection }
   | { type: 'editPage'; portalId: string; section: ISection; page: IPage; content: string }
   | { type: 'deletePage'; portalId: string; page: IPage }
-  | { type: 'uploadFiles'; files: IConvertedFile[]; portalId?: string; sectionId?: string };
+  | { type: 'uploadFiles'; files: IConvertedFile[]; portalId?: string; sectionId?: string }
+  | { type: 'settings' };
 
 export interface IAdminActions {
   // Dialog openers
@@ -30,6 +31,7 @@ export interface IAdminActions {
   openEditPage: (portalId: string, section: ISection, page: IPage) => void;
   openDeletePage: (portalId: string, page: IPage) => void;
   openUploadFiles: (files: IConvertedFile[], portalId?: string, sectionId?: string) => void;
+  openSettings: () => void;
   closeDialog: () => void;
   // CRUD executors (called by dialog onSave/onConfirm)
   savePortal: (data: { id: string; title: string; subtitle: string; icon: string; order: number; welcomeConfig?: IWelcomeConfig; heroImageFile?: File }) => Promise<void>;
@@ -39,6 +41,7 @@ export interface IAdminActions {
   deletePortal: (portalId: string) => Promise<void>;
   deleteSection: (portalId: string, sectionId: string, folderName: string) => Promise<void>;
   deletePage: (portalId: string, contentPath: string) => Promise<void>;
+  saveSettings: (settings: { copilotAgentUrl?: string }) => Promise<void>;
 }
 
 // ── App Context ─────────────────────────────────────────────────
